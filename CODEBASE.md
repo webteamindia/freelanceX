@@ -523,3 +523,256 @@ These are visible in the code or in `REMAINING.md` / `PAYMENTS.md`. They are not
 - Email verification turns on automatically when SMTP env vars are all set. `REMAINING.md` says to set `REQUIRE_EMAIL_VERIFICATION=false` to keep it off.
 - Buyer and seller unread pages and message pages are duplicated files that call the same endpoints.
 - `client/.env.example` omits `NEXT_PUBLIC_SOCKET_URL`; `client/env.example` includes it. The code falls back to `NEXT_PUBLIC_SERVER_URL`.
+
+## Source file index
+
+### client
+
+- `client/middleware.js` — Exports `middleware` and a matcher for `/dev`. In production it redirects those paths to `/`.
+- `client/next.config.js` — Exports the Next.js config. It requires `NEXT_PUBLIC_SERVER_URL` in production and allows images from Cloudinary, Unsplash, and the API host.
+- `client/playwright.config.js` — Exports the Playwright config for `client/e2e`, using Chromium against `PLAYWRIGHT_BASE_URL` or `http://localhost:3000`.
+- `client/postcss.config.js` — Exports PostCSS plugins `tailwindcss` and `autoprefixer`.
+- `client/tailwind.config.js` — Exports the Tailwind config that scans `src/pages`, `src/components`, and `src/app`, and sets Inter, Outfit, and the green primary color.
+
+### client/e2e
+
+- `client/e2e/auth.spec.js` — Playwright tests that open `/signup` and `/verify-email` and check the join button and the email-verification heading.
+- `client/e2e/home.spec.js` — Playwright tests that load `/`, `/search`, `/login`, and `/pricing` and check the title, How it works link, sign-in button, and Pricing heading.
+
+### client/src/components
+
+- `client/src/components/AIChatBot.jsx` — Default-exports the floating assistant. It posts the message list and the current path to `/api/ai-chat` and keeps the thread in component state.
+- `client/src/components/AdminTwoFactor.jsx` — Default-exports `AdminTwoFactor`. It posts to the 2FA setup, enable, and disable routes with the admin JWT and shows the returned secret and `otpauth` URL.
+- `client/src/components/AdsenseAd.jsx` — Default-exports an AdSense `<ins>` block. It renders nothing unless `NEXT_PUBLIC_ADSENSE_CLIENT` and a slot are set, then pushes `window.adsbygoogle`.
+- `client/src/components/AuthForm.jsx` — Default-exports the login and signup form. It posts to the login or signup route, stores the returned JWT cookie, and starts Google sign-in through NextAuth.
+- `client/src/components/ContextMenu.jsx` — Default-exports a fixed menu that renders the `data` items and runs each item's `callback`.
+- `client/src/components/Footer.jsx` — Default-exports the site footer with links built from the first five categories plus X, LinkedIn, and Instagram URLs.
+- `client/src/components/ImageUpload.jsx` — Default-exports a multi-file picker that keeps gif, jpeg, and png files in the parent `files` state and previews them with object URLs.
+- `client/src/components/NavBar.jsx` — Default-exports the top bar. With a JWT cookie it posts to get-user-info, stores the user in state, and switches the orders link between buyer and seller routes.
+- `client/src/components/PayPalCheckout.jsx` — Default-exports PayPal buttons for a checkout order id. Simulate mode skips PayPal and routes to `/success`; approve, error, and cancel route to success, payment-failed, or checkout-cancelled.
+
+### client/src/components/Gigs
+
+- `client/src/components/Gigs/AddReview.jsx` — Default-exports the review form on a gig page. It posts `reviewText` and `rating` to the review route for `gigId` and dispatches `ADD_REVIEW` on HTTP 201.
+- `client/src/components/Gigs/Details.jsx` — Default-exports the gig title, seller, and image gallery from `gigData` in client state. It does not fetch.
+- `client/src/components/Gigs/Pricing.jsx` — Default-exports the price, delivery time, revisions, and features from `gigData`. The owner is sent to the edit page; everyone else is sent to `/checkout?gigId=`.
+- `client/src/components/Gigs/Reviews.jsx` — Default-exports the review list and average rating computed from `gigData.reviews`.
+
+### client/src/components/Landing
+
+- `client/src/components/Landing/Business.jsx` — Default-exports the freelanceX Business marketing block and the `/business.png` image. The button has no navigation handler.
+- `client/src/components/Landing/Companies.jsx` — Default-exports a "Trusted By" row of `/trusted1.png` through `/trusted5.png`.
+- `client/src/components/Landing/Everything.jsx` — Default-exports four static buyer points and the `/everything.jpg` image.
+- `client/src/components/Landing/HeroBanner.jsx` — Default-exports the home hero. It rotates five background images and pushes `/search?q=` when the search field is submitted.
+- `client/src/components/Landing/JoinFreelance.jsx` — Default-exports the join banner. The button dispatches `TOGGLE_SIGNUP_MODAL` and closes the login modal if it is open.
+- `client/src/components/Landing/PopularServices.jsx` — Default-exports a slick carousel of service cards. Each card pushes `/search?q=` with the service name.
+- `client/src/components/Landing/Services.jsx` — Default-exports the category grid from `categories` and pushes `/search?category=` for the clicked name.
+
+### client/src/components/Messages
+
+- `client/src/components/Messages/MessageContainer.jsx` — Default-exports the order thread. It loads messages for the route `orderId`, posts new text, and appends `message:new` events from `useOrderSocket`.
+
+### client/src/components/admin
+
+- `client/src/components/admin/AdminStatCard.jsx` — Default-exports a label, value, and optional icon card used on the admin page. A click handler is optional.
+- `client/src/components/admin/adminUtils.js` — Exports `formatMoney`, `formatDate`, `shortId`, `filterByQuery`, and `PAYOUT_BADGE` class names for held, released, and failed payouts.
+
+### client/src/components/orders
+
+- `client/src/components/orders/ReleasePayoutButton.jsx` — Default-exports the buyer payout button. It posts to the order release-payout route when payout status is held or failed and a refund is not in progress.
+- `client/src/components/orders/RequestRefundButton.jsx` — Default-exports the buyer refund button for a completed order. It posts the prompt text to the order request-refund route.
+
+### client/src/components/search
+
+- `client/src/components/search/SearchGridItem.jsx` — Default-exports one gig card with its average rating. A logged-in user can post or delete that gig on the favorites routes.
+
+### client/src/context
+
+- `client/src/context/StateContext.jsx` — Exports `StateContext`, `StateProvider`, and `useStateProvider` around React `useReducer`.
+- `client/src/context/StateReducer.js` — Exports `initialState` and the reducer for login and signup modals, `userInfo`, seller mode, `gigData`, `hasOrdered`, and appended reviews.
+- `client/src/context/constants.js` — Exports `reducerCases` action names used by the reducer and dispatchers.
+
+### client/src/hooks
+
+- `client/src/hooks/useOrderSocket.js` — Exports `useOrderSocket`. It connects to the socket URL with the JWT, emits `join:order`, and calls `onMessage` for `message:new`.
+
+### client/src/pages
+
+- `client/src/pages/404.jsx` — Default-exports the `/404` screen with a link back to `/`.
+- `client/src/pages/_app.jsx` — Default-exports the Next.js app shell: session provider, state provider, AdSense script, navbar, page, footer, and `AIChatBot`.
+- `client/src/pages/_document.js` — Default-exports the HTML document and loads Inter and Outfit from Google Fonts.
+- `client/src/pages/check-email.jsx` — Default-exports the check-email screen shown after a password-reset request. It does not call the API.
+- `client/src/pages/checkout-cancelled.jsx` — Default-exports the cancelled-checkout screen and reads the order id from the query string.
+- `client/src/pages/checkout.jsx` — Default-exports `/checkout`. It posts `gigId` to create an order and passes the returned PayPal order id to `PayPalCheckout`.
+- `client/src/pages/contact.jsx` — Default-exports `/contact`. It posts the form to the support contact route.
+- `client/src/pages/dev.jsx` — Default-exports `/dev`, a list of internal links. `getServerSideProps` redirects to `/` when `NODE_ENV` is production.
+- `client/src/pages/favorites.jsx` — Default-exports `/favorites`. It gets the signed-in user's favorite gigs.
+- `client/src/pages/forgot-password.jsx` — Default-exports `/forgot-password`. It posts the email to the forgot-password route and then pushes `/check-email`.
+- `client/src/pages/help.jsx` — Default-exports `/help` with static question titles. It does not load articles.
+- `client/src/pages/how-it-works.jsx` — Default-exports `/how-it-works` with static buyer and seller steps.
+- `client/src/pages/index.js` — Default-exports `/` by rendering the landing sections and one home AdSense slot.
+- `client/src/pages/login.jsx` — Default-exports `/login` and renders `AuthForm` with type login.
+- `client/src/pages/logout.jsx` — Default-exports `/logout`. It removes the `jwt` cookie, clears `userInfo`, and sends the browser to the site origin.
+- `client/src/pages/payment-failed.jsx` — Default-exports `/payment-failed` and reads the order id from the query string.
+- `client/src/pages/pricing.jsx` — Default-exports `/pricing` with the fee copy shown on that page.
+- `client/src/pages/privacy.jsx` — Default-exports `/privacy` with the privacy policy text.
+- `client/src/pages/profile.jsx` — Default-exports `/profile`. It posts profile fields to set-user-info and, when a file is chosen, posts `FormData` to set-user-image.
+- `client/src/pages/reset-password.jsx` — Default-exports `/reset-password`. It posts the token and new password to the reset-password route, then pushes `/`.
+- `client/src/pages/search.jsx` — Default-exports `/search`. It gets gigs from the search route using the `q` and category query params.
+- `client/src/pages/signup.jsx` — Default-exports `/signup` and renders `AuthForm` with type signup.
+- `client/src/pages/success.jsx` — Default-exports `/success`. It puts the PayPal order id to the order-success route with retries, then polls payment status until `isCompleted`.
+- `client/src/pages/terms.jsx` — Default-exports `/terms` with the terms text.
+- `client/src/pages/verify-email.jsx` — Default-exports `/verify-email`. It gets the verify-email route with the token from the query string.
+
+### client/src/pages/account
+
+- `client/src/pages/account/settings.jsx` — Default-exports `/account/settings`. It loads the user, then posts PayPal email, notification flags, profile fields, and a verification resend; admins also see `AdminTwoFactor`.
+
+### client/src/pages/admin
+
+- `client/src/pages/admin/index.jsx` — Default-exports `/admin`. It loads overview, users, orders, tickets, and gigs, and can patch user status and role, delete a gig, release a payout, and process a refund.
+
+### client/src/pages/api
+
+- `client/src/pages/api/ai-chat.js` — Default-exports the `POST /api/ai-chat` handler. It sends the message history to OpenRouter model `deepseek/deepseek-v4-flash` using `AGENT_API`.
+
+### client/src/pages/api/auth
+
+- `client/src/pages/api/auth/[...nextauth].js` — Default-exports NextAuth with the Google provider and a JWT session. The session callback copies `token.email` onto `session.user`.
+
+### client/src/pages/auth
+
+- `client/src/pages/auth/google-callback.jsx` — Default-exports `/auth/google-callback`. It posts the NextAuth session email to the Google OAuth route, stores the returned JWT cookie, and replaces the route with `/`.
+
+### client/src/pages/buyer
+
+- `client/src/pages/buyer/unread-messages.jsx` — Default-exports `/buyer/unread-messages`. It gets unread messages and puts mark-as-read for a chosen message id.
+
+### client/src/pages/buyer/orders
+
+- `client/src/pages/buyer/orders/index.jsx` — Default-exports `/buyer/orders`. It gets the signed-in buyer's orders and renders payout and refund actions.
+
+### client/src/pages/buyer/orders/messages
+
+- `client/src/pages/buyer/orders/messages/[orderId].jsx` — Default-exports `/buyer/orders/messages/[orderId]` and renders `MessageContainer`.
+
+### client/src/pages/category
+
+- `client/src/pages/category/[slug].jsx` — Default-exports `/category/[slug]`. It turns the slug into a category name and gets matching gigs from the search route.
+
+### client/src/pages/gig
+
+- `client/src/pages/gig/[gigId].jsx` — Default-exports `/gig/[gigId]`. It loads the gig into state and, when a JWT exists, checks whether the user has ordered it.
+
+### client/src/pages/seller
+
+- `client/src/pages/seller/index.jsx` — Default-exports `/seller`. It gets seller dashboard counts and links to gigs, orders, and unread messages.
+- `client/src/pages/seller/unread-messages.jsx` — Default-exports `/seller/unread-messages`. It gets unread messages and puts mark-as-read for a chosen message id.
+- `client/src/pages/seller/[username].jsx` — Default-exports `/seller/[username]`. It gets the public profile and lists that user's gigs.
+
+### client/src/pages/seller/gigs
+
+- `client/src/pages/seller/gigs/index.jsx` — Default-exports `/seller/gigs`. It gets the signed-in user's gigs and can delete one by id.
+- `client/src/pages/seller/gigs/create.jsx` — Default-exports `/seller/gigs/create`. It posts gig fields and images to the add-gig route, then pushes `/seller/gigs`.
+- `client/src/pages/seller/gigs/[gigId].jsx` — Default-exports `/seller/gigs/[gigId]`. It loads the gig and puts the edited fields and images to the edit route.
+
+### client/src/pages/seller/orders
+
+- `client/src/pages/seller/orders/index.jsx` — Default-exports `/seller/orders`. It gets orders for gigs owned by the signed-in seller.
+
+### client/src/pages/seller/orders/messages
+
+- `client/src/pages/seller/orders/messages/[orderId].jsx` — Default-exports `/seller/orders/messages/[orderId]` and renders `MessageContainer`.
+
+### client/src/styles
+
+- `client/src/styles/globals.css` — Tailwind entry that sets the body to the dark background and defines `.glass-panel`, `.input-ring`, and `.text-gradient`.
+
+### client/src/utils
+
+- `client/src/utils/AnimatedText.jsx` — Default-exports a Framer Motion component that staggers the characters of its `text` prop.
+- `client/src/utils/Loading.jsx` — Default-exports an inline SVG spinner.
+- `client/src/utils/categories.js` — Exports the ten category names and logo paths used by search, the footer, and the landing grid.
+- `client/src/utils/confirmOrder.js` — Exports `confirmOrderWithRetry`, which puts `{ orderID }` to the order-success route up to four times.
+- `client/src/utils/constants.js` — Exports the API URL builders for auth, gigs, orders, messages, dashboard, support, admin, and the socket URL.
+- `client/src/utils/get-env.js` — Exports `getEnv`, which returns `process.env[key]` or throws when the key and the default are both missing.
+- `client/src/utils/orderStatus.js` — Exports `getPayoutStatusLabel`, mapping `held`, `released`, `failed`, and `refunded` to badge text and classes.
+
+### server
+
+- `server/app.js` — Builds the Express app with Helmet, Morgan, cookies, JSON, rate limits, and CORS, connects Prisma, mounts the router, and sends errors through `errorHandler`.
+- `server/index.js` — Loads env, validates production env, creates the HTTP server, attaches Socket.IO, and listens on `PORT` or 5001.
+- `server/loadEnv.js` — Calls `dotenv.config()` so later imports see `.env`.
+
+### server/config
+
+- `server/config/cloudinary.config.js` — Configures Cloudinary and exports `cloudinary` plus multer uploaders that store jpg, png, and jpeg in the `freelanceX` folder.
+- `server/config/env.config.js` — Exports `Env`, the parsed server environment values including Cloudinary keys.
+
+### server/controllers
+
+- `server/controllers/AdminController.js` — Exports admin handlers that count and list users, orders, gigs, and tickets, and that update user status, user role, order status, and ticket status, delete a gig, and start an admin payout.
+- `server/controllers/AuthControllers.js` — Exports signup, login, Google OAuth, password reset, profile read and write, PayPal email, notification prefs, email verification, and admin TOTP setup against the Prisma `user` model.
+- `server/controllers/DashboardController.js` — Exports `getSellerData`, which counts the seller's gigs and aggregates completed order totals and unread messages.
+- `server/controllers/GigController.js` — Exports gig create, list, get, update, and delete, plus search, order check, review create, and favorite list, add, and remove.
+- `server/controllers/MessagesController.js` — Exports send, list, unread list, and mark-read for `messages` rows tied to an order the buyer or gig owner belongs to.
+- `server/controllers/OrderController.js` — Exports create order, confirm payment, payment status, release payout, and buyer and seller order lists.
+- `server/controllers/RefundController.js` — Exports `buyerRequestRefund` and `adminProcessRefund`, which call the refund service.
+- `server/controllers/SupportController.js` — Exports `createSupportTicket`, which inserts a `supportTicket` row.
+- `server/controllers/WebhookController.js` — Exports `handlePayPalWebhook`. It checks the PayPal signature when `PAYPAL_WEBHOOK_ID` is set and calls `completeOrderFromPayPal`.
+
+### server/middlewares
+
+- `server/middlewares/AdminMiddleware.js` — Exports `verifyAdmin`, which loads the user and rejects the request unless `isAdmin` is true.
+- `server/middlewares/AuthMiddleware.js` — Exports `verifyToken`, which reads a Bearer JWT and sets `req.userId` and `req.userEmail`.
+
+### server/prisma
+
+- `server/prisma/client.js` — Exports one `PrismaClient` after loading `.env`.
+- `server/prisma/seed.js` — Deletes messages, reviews, orders, gigs, and users, then inserts demo users, gigs, orders, reviews, and messages.
+
+### server/routes
+
+- `server/routes/index.js` — Mounts `/ping`, `/api/health` (Prisma ping), static uploads, Google OAuth, and the auth, gig, order, dashboard, message, support, admin, and webhook routers.
+- `server/routes/AdminRoutes.js` — Mounts admin overview, user, order, gig, and ticket routes behind admin auth.
+- `server/routes/AuthRoutes.js` — Mounts signup, login, OAuth, password reset, profile, PayPal email, notification prefs, email verification, and 2FA routes.
+- `server/routes/DashboardRoutes.js` — Mounts `GET /seller` behind `verifyToken`.
+- `server/routes/GigRoutes.js` — Mounts gig add, list, get, edit, search, order check, review, favorite, and delete routes.
+- `server/routes/MessagesRoutes.js` — Mounts send, get, unread, and mark-as-read message routes behind `verifyToken`.
+- `server/routes/OrderRoutes.js` — Mounts create, payment status, success, release payout, request refund, and buyer and seller order routes.
+- `server/routes/SupportRoutes.js` — Mounts `POST /contact` to `createSupportTicket`.
+- `server/routes/WebhookRoutes.js` — Mounts `POST /paypal` to `handlePayPalWebhook`.
+
+### server/scripts
+
+- `server/scripts/auto-release-payouts.mjs` — Finds up to 50 completed orders with `payoutStatus` held and `createdAt` older than `AUTO_RELEASE_DAYS` (default 14) and calls `executeSellerPayout`.
+- `server/scripts/smoke-lib.mjs` — Exports `SmokeRunner`, `assert`, `createApiClient`, and `uniqueEmail` for the smoke script.
+- `server/scripts/smoke-test.mjs` — Creates and deletes Prisma users, gigs, orders, and tickets, and calls the HTTP API to check auth, gigs, orders, and payouts.
+
+### server/services
+
+- `server/services/authService.js` — Exports `generatePassword`, `registerUser`, and `loginUser`. Register hashes the password and inserts a `user`; login checks the hash.
+- `server/services/emailVerificationService.js` — Exports create-and-send, verify-token, and email-verified checks that write verification fields on `user`.
+- `server/services/orderPaymentService.js` — Exports `completeOrderFromPayPal` and `getOrderPaymentStatus`. Capture is skipped for `sim_checkout_` ids; a real capture marks the order completed.
+- `server/services/payoutService.js` — Exports `executeSellerPayout` and `loadOrderForPayout`. It sends seller earnings through PayPal payouts and sets `payoutStatus`.
+- `server/services/refundService.js` — Exports `requestOrderRefund` and `processRefundAsAdmin`, which update the order and can call `refundPayPalCapture`.
+- `server/services/searchService.js` — Exports a `SearchService` that loads gigs from Prisma and ranks them with Fuse.js on title, description, short description, and features.
+
+### server/socket
+
+- `server/socket/socketServer.js` — Exports `getIO`, `createSocketServer`, and `emitOrderMessage`. Connections must present a JWT, and `join:order` only admits the buyer or the gig owner.
+
+### server/utils
+
+- `server/utils/AppError.js` — Default-exports `AppError`, an error with an HTTP status code.
+- `server/utils/errorHandler.js` — Default-exports the Express error handler. If `SENTRY_DSN` is set it posts the message to the Sentry store URL.
+- `server/utils/get-env.js` — Exports `getEnv`, which returns `process.env[key]` or a default and throws when both are missing.
+- `server/utils/handleServiceError.js` — Exports `handleServiceError`, which forwards a service failure to the Express error handler.
+- `server/utils/index.js` — Re-exports `AppError`, `errorHandler`, and `handleServiceError`.
+- `server/utils/logger.js` — Exports debug loggers `searchLog`, `dbLog`, and `apiLog` under the `app:` namespace.
+- `server/utils/mailer.js` — Exports `isSmtpConfigured` and `sendMail`, which sends through Nodemailer when SMTP env vars are set.
+- `server/utils/notifications.js` — Exports mail helpers for a paid order, a released payout, a new message, and a refund update, after reading the user's notification flags.
+- `server/utils/payments.js` — Exports `getPlatformFeePercent`, `roundMoney`, `calculateOrderSplit`, and `isValidPaypalEmail`.
+- `server/utils/paypal.js` — Exports PayPal checkout create, get, and capture, payout create, capture refund, webhook signature check, and the simulated checkout helpers.
+- `server/utils/totp.js` — Exports `generateTotpSecret` and `verifyTotp` using a 30-second TOTP window.
+- `server/utils/validate-env.js` — Exports `validateProductionEnv`, which throws when required production variables are missing, and `getCorsOrigins`.
